@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Level 3 CAD | Padlet Integration Test</title>
+<style>
+:root{color-scheme:light;--ink:#152535;--muted:#536779;--blue:#12668b;--line:#dce5eb;--surface:#f2f6f8;--green:#19765d}
+*{box-sizing:border-box}body{margin:0;background:var(--surface);color:var(--ink);font:16px/1.5 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:720px;margin:auto;padding:clamp(12px,3vw,28px)}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:clamp(16px,4vw,28px)}header{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:20px}.eyebrow{font-size:.75rem;letter-spacing:.12em;font-weight:750;color:var(--blue);text-transform:uppercase}h1{font-size:clamp(1.45rem,4vw,2rem);line-height:1.15;margin:8px 0}h2{font-size:1rem;margin:20px 0 8px}p{margin:8px 0;color:var(--muted)}.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.tag{background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:4px 8px;font-size:.8rem;overflow-wrap:anywhere;max-width:100%}.progress-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:650;margin-bottom:8px}progress{appearance:none;width:100%;height:13px;display:block;border:none;border-radius:20px;overflow:hidden;background:#e4edf1}progress::-webkit-progress-bar{background:#e4edf1}progress::-webkit-progress-value{background:var(--green)}progress::-moz-progress-bar{background:var(--green)}.tasks{display:grid;gap:8px;margin-top:12px}.task{display:flex;align-items:center;gap:13px;border:1px solid var(--line);border-radius:8px;padding:12px;min-height:58px;cursor:pointer}.task:has(input:checked){background:#edf8f3;border-color:#aad6c6}.task input{width:22px;height:22px;flex:none;accent-color:var(--green);cursor:pointer}.task span{font-weight:550}.task:has(input:checked) span{text-decoration:line-through;color:var(--muted)}.foot{border-top:1px solid var(--line);margin-top:22px;padding-top:16px}.status{font-size:.86rem;overflow-wrap:anywhere;min-height:1.5em}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}button{border:1px solid #a9bfcc;background:white;color:var(--ink);border-radius:7px;padding:10px 14px;min-height:44px;font:inherit;font-weight:600;cursor:pointer}button:hover{background:var(--surface)}button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:3px}.diagnostics{margin-top:18px;font-size:.8rem;color:var(--muted);overflow-wrap:anywhere}.diagnostics p{margin:4px 0}.warn{color:#9a420e;font-weight:600}noscript{display:block;background:#fff0dc;padding:12px;margin:10px 0}
+</style>
+</head>
+<body>
+<main><article class="panel">
+<header><div class="eyebrow">ARC Lab · Level 3 CAD · Prototype 0.01</div><h1>Week 01 | Interactive study guide</h1><p>Padlet integration test. These five dummy activities are for testing the interface only.</p><div class="meta"><span class="tag" id="profile">Test profile: loading</span><span class="tag" id="context">Checking display mode</span></div></header>
+<noscript>JavaScript is disabled. The progress bar and saved checklist cannot work in this environment.</noscript>
+<div class="progress-heading"><span>Activity progress</span><span id="count" aria-live="polite">0 / 5 (0%)</span></div>
+<progress id="progress" value="0" max="5" aria-label="Activity progress"></progress>
+<h2>Test activities</h2>
+<div class="tasks">
+<label class="task"><input type="checkbox" id="task1"><span>01. Open the engineering drawing</span></label>
+<label class="task"><input type="checkbox" id="task2"><span>02. Create a fully constrained sketch</span></label>
+<label class="task"><input type="checkbox" id="task3"><span>03. Create the primary solid geometry</span></label>
+<label class="task"><input type="checkbox" id="task4"><span>04. Apply secondary modelling features</span></label>
+<label class="task"><input type="checkbox" id="task5"><span>05. Check dimensions and capture evidence</span></label>
+</div>
+<div class="foot"><div class="status" id="status" role="status">Checking browser storage…</div><div class="actions"><button id="reset" type="button">Reset test progress</button><button id="reload" type="button">Reload page</button></div>
+<div class="diagnostics"><strong>Test diagnostics</strong><p id="storageInfo"></p><p id="keyInfo"></p><p id="originInfo"></p><p>Use separate URL parameters such as <code>?learner=01</code> and <code>?learner=02</code> to test isolated checklists on the same browser. Use dummy IDs only. This prototype does not send data to a server or tutor.</p></div>
+</div></article></main>
+<script>
+(() => {
+  'use strict';
+  const boxes = [...document.querySelectorAll('.task input')];
+  const profile = (new URLSearchParams(location.search).get('learner') || 'default').trim().slice(0,64) || 'default';
+  const key = 'arc-lab:cad-padlet-test:v1:week01:' + profile;
+  const status = document.getElementById('status');
+  const info = document.getElementById('storageInfo');
+  let storageOK = false;
+  document.getElementById('profile').textContent = 'Test profile: ' + profile;
+  document.getElementById('context').textContent = window.self === window.top ? 'Standalone page' : 'Embedded frame';
+  document.getElementById('keyInfo').textContent = 'Storage key: ' + key;
+  document.getElementById('originInfo').textContent = 'Page origin: ' + location.origin;
+  function show(message, warning=false) { status.textContent = message; status.classList.toggle('warn', warning); }
+  function storageState() { info.textContent = 'Browser storage: ' + (storageOK ? 'available in this context' : 'unavailable or blocked'); }
+  function render() {
+    const n = boxes.filter(b => b.checked).length;
+    document.getElementById('progress').value = n;
+    document.getElementById('count').textContent = `${n} / ${boxes.length} (${Math.round(n / boxes.length * 100)}%)`;
+  }
+  function restore() {
+    try {
+      const probe = key + ':probe';
+      localStorage.setItem(probe, 'ok');
+      localStorage.removeItem(probe);
+      const raw = localStorage.getItem(key);
+      storageOK = true;
+      if (raw !== null) {
+        const data = JSON.parse(raw);
+        if (!Array.isArray(data) || data.length !== boxes.length || !data.every(v => typeof v === 'boolean')) throw new Error('Invalid saved data');
+        boxes.forEach((b,i) => b.checked = data[i]);
+        show('Saved progress restored from this browser.');
+      } else {
+        show('Browser storage available. Tick an activity to test saving.');
+      }
+    } catch (e) { storageOK = false; show('Saved progress could not be loaded. Checklist still works, but persistence is not verified.', true); }
+    storageState(); render();
+  }
+  function save() {
+    render();
+    try {
+      localStorage.setItem(key, JSON.stringify(boxes.map(b => b.checked)));
+      storageOK = true;
+      show('Progress saved in this browser at ' + new Date().toLocaleTimeString('en-GB') + '.');
+    } catch (e) { storageOK = false; show('Progress updated on screen only. Browser storage is unavailable or blocked.', true); }
+    storageState();
+  }
+  boxes.forEach(b => b.addEventListener('change', save));
+  document.getElementById('reset').addEventListener('click', () => {
+    boxes.forEach(b => b.checked = false); render();
+    try { localStorage.removeItem(key); storageOK = true; show('Test progress reset for this profile.'); }
+    catch(e) { storageOK = false; show('Checklist reset on screen; saved progress could not be removed.', true); }
+    storageState();
+  });
+  document.getElementById('reload').addEventListener('click', () => location.reload());
+  restore();
+})();
+</script>
+</body>
+</html>
